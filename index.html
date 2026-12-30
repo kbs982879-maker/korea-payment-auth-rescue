@@ -1,0 +1,1117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Korea Payment &amp; Auth Rescue — 10-second fix for foreign cards, eSIMs &amp; SMS</title>
+<meta name="description" content="Stuck at a Korean checkout, subway gate or SMS code? Pick your situation, SIM and payment method — get the likely cause, a 3-step fix and a big Korean card to show staff. Last checked Dec 2026.">
+<style>
+:root{
+  --bg:#f2f5fb; --bg2:#e8eef8; --surface:#ffffff; --surface-2:#f6f8fc; --text:#0e1726; --muted:#57647a;
+  --border:#dde5f0; --primary:#0b63ce; --primary-ink:#ffffff; --primary-soft:#e6f0ff;
+  --teal:#0d8a80; --teal-soft:#e1f5f2; --danger:#c93f26; --danger-soft:#fdeee9; --warn:#a85a07; --warn-soft:#fff4e0;
+  --ok:#157a3c; --ok-soft:#e6f5eb; --glow:#cfe1ff;
+  --shadow:0 1px 2px rgba(15,23,42,.05), 0 8px 24px rgba(15,23,42,.06);
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0a1120; --bg2:#0e1729; --surface:#111b2e; --surface-2:#16223a; --text:#eaf0fa; --muted:#9aa7bd;
+    --border:#243250; --primary:#5aa7ff; --primary-ink:#06121f; --primary-soft:#12294a;
+    --teal:#2dd4bf; --teal-soft:#0e2d2a; --danger:#ff7b5e; --danger-soft:#3a1c16; --warn:#f5b04d; --warn-soft:#3a2a12;
+    --ok:#4ade80; --ok-soft:#12301f; --glow:#14305a;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 30px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0a1120; --bg2:#0e1729; --surface:#111b2e; --surface-2:#16223a; --text:#eaf0fa; --muted:#9aa7bd;
+  --border:#243250; --primary:#5aa7ff; --primary-ink:#06121f; --primary-soft:#12294a;
+  --teal:#2dd4bf; --teal-soft:#0e2d2a; --danger:#ff7b5e; --danger-soft:#3a1c16; --warn:#f5b04d; --warn-soft:#3a2a12;
+  --ok:#4ade80; --ok-soft:#12301f; --glow:#14305a;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 30px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; min-height:100vh; color:var(--text); line-height:1.5;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans KR","Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic","Liberation Sans",sans-serif;
+  background:radial-gradient(900px 380px at 50% -140px, var(--glow), transparent 70%), var(--bg);
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+button{font-family:inherit}
+[hidden]{display:none!important}
+.skip{position:absolute;left:-999px;top:0;background:var(--primary);color:var(--primary-ink);padding:8px 12px;z-index:300;border-radius:0 0 10px 0}
+.skip:focus{left:0}
+.app{max-width:560px;margin:0 auto;padding:0 16px 36px}
+.top{position:sticky;top:0;z-index:30;margin:0 -16px;padding:calc(10px + env(safe-area-inset-top)) 16px 0;background:var(--bg);background:color-mix(in srgb, var(--bg) 88%, transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:40px;height:40px;flex:none;border-radius:12px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#0b63ce,#0d9488);box-shadow:0 6px 16px rgba(11,99,206,.3)}
+.brand h1{font-size:16.5px;line-height:1.2;margin:0;letter-spacing:-.01em}
+.byline{margin:2px 0 0;font-size:11.5px;color:var(--muted)}
+.icon-btn{margin-left:auto;width:40px;height:40px;flex:none;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:17px;cursor:pointer;display:grid;place-items:center}
+.icon-btn:focus-visible,.chip:focus-visible,.sit:focus-visible,.tab:focus-visible,.qcard:focus-visible,.staff-cta:focus-visible,.btn:focus-visible,.filter:focus-visible,.minicard:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--surface-2);border:1px solid var(--border);border-radius:14px;padding:4px;margin:10px 0 12px}
+.tab{border:0;background:transparent;color:var(--muted);padding:10px 8px;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.tab[aria-selected="true"]{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(15,23,42,.12)}
+.hero{padding:4px 2px 2px}
+.hero-badge{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--teal);background:var(--teal-soft);padding:4px 9px;border-radius:999px}
+.hero h2{font-size:21px;line-height:1.28;margin:10px 0 6px;letter-spacing:-.015em}
+.hero p{margin:0;font-size:14px;color:var(--muted)}
+.block{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin:12px 0;box-shadow:var(--shadow)}
+.step-head{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+.step-num{width:26px;height:26px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800;color:var(--primary-ink);background:var(--primary)}
+.step-head h3{margin:0;font-size:15.5px;letter-spacing:-.01em}
+.step-head span.hint{margin-left:auto;font-size:11.5px;color:var(--muted);font-weight:600}
+.sit{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:11px 12px;border-radius:14px;border:1.5px solid var(--border);background:var(--surface-2);color:var(--text);cursor:pointer;margin-top:8px;transition:border-color .15s, background .15s, transform .08s;font-size:15px;line-height:1.3}
+.sit:active{transform:scale(.992)}
+.sit[aria-pressed="true"]{border-color:var(--primary);background:var(--primary-soft)}
+.sit .emoji{width:42px;height:42px;flex:none;border-radius:12px;display:grid;place-items:center;font-size:22px;background:var(--surface);border:1px solid var(--border)}
+.sit .t{font-weight:700;font-size:15px}
+.sit .d{font-size:12.5px;color:var(--muted);margin-top:2px}
+.sit .check{margin-left:auto;width:22px;height:22px;flex:none;border-radius:50%;border:2px solid var(--border);display:grid;place-items:center;font-size:12px;font-weight:900;color:transparent}
+.sit[aria-pressed="true"] .check{border-color:var(--primary);background:var(--primary);color:var(--primary-ink)}
+.grp-label{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:14px 0 8px}
+.grp-label:first-of-type{margin-top:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:9px 13px;border-radius:999px;border:1.5px solid var(--border);background:var(--surface-2);color:var(--text);font-size:13.5px;font-weight:650;cursor:pointer;line-height:1.25;display:inline-flex;align-items:center;gap:6px;transition:border-color .15s, background .15s}
+.chip .dot{width:8px;height:8px;border-radius:50%;background:var(--border)}
+.chip[aria-pressed="true"]{border-color:var(--primary);background:var(--primary-soft);color:var(--text)}
+.chip[aria-pressed="true"] .dot{background:var(--primary)}
+.chip small{font-size:11px;color:var(--muted);font-weight:600}
+
+/* Result */
+.result{margin-top:16px;scroll-margin-top:132px}
+.res-empty{background:var(--surface);border:1px dashed var(--border);border-radius:var(--radius);padding:22px 16px;text-align:center;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:4px}
+.res-empty .re-ic{font-size:26px}
+.res-empty strong{color:var(--text);font-size:15px}
+.res-empty span{font-size:13px;max-width:300px}
+.res-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;box-shadow:var(--shadow);overflow:hidden}
+.res-top{padding:16px 16px 0}
+.res-badges{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ready{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--ok);background:var(--ok-soft);padding:4px 9px;border-radius:999px}
+.ready::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ok)}
+.reset{margin-left:auto;border:0;background:none;color:var(--muted);font-size:12.5px;font-weight:700;cursor:pointer;text-decoration:underline;padding:4px}
+.tag-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.tagchip{font-size:12px;font-weight:650;padding:4px 9px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);color:var(--muted)}
+.why{margin:14px 16px 0;padding:14px;border-radius:14px;background:var(--danger-soft);border:1px solid var(--border);border-left:4px solid var(--danger)}
+.why .k{font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--danger);display:block}
+.why h3{margin:5px 0 6px;font-size:18px;line-height:1.3;letter-spacing:-.01em}
+.why p{margin:0;font-size:14.5px;line-height:1.55;opacity:.95}
+.why p + p{margin-top:6px}
+.sec{padding:16px}
+.sec + .sec{border-top:1px solid var(--border)}
+.sec h4{margin:0 0 10px;font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);display:flex;align-items:center;gap:8px}
+.sec h4 .ic{font-size:14px}
+.step{display:flex;gap:9px;align-items:flex-start;padding:11px 12px;border:1px solid var(--border);border-radius:12px;background:var(--surface-2);margin-top:8px;cursor:pointer;font-size:14.5px;line-height:1.5}
+.step:first-of-type{margin-top:0}
+.step input{margin:2px 0 0;width:18px;height:18px;accent-color:var(--primary);flex:none}
+.step .n{width:19px;height:19px;flex:none;margin-top:1px;border-radius:50%;background:var(--primary-soft);color:var(--primary);font-size:11.5px;font-weight:800;display:grid;place-items:center}
+.step .txt{flex:1;min-width:0}
+.step .txt b{font-weight:700}
+.step.done .txt{color:var(--muted);text-decoration:line-through;text-decoration-thickness:1px}
+.step.done .n{background:var(--ok-soft);color:var(--ok)}
+.sw{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;border:1px dashed var(--border);margin-top:8px;font-size:14px;line-height:1.4}
+.sw:first-of-type{margin-top:0}
+.sw .sw-ic{width:22px;height:22px;flex:none;border-radius:7px;background:var(--teal-soft);color:var(--teal);display:grid;place-items:center;font-size:12px;font-weight:900;margin-top:1px}
+.sw b{display:block;font-size:14px}
+.sw span{display:block;color:var(--muted);font-size:12.5px;margin-top:1px}
+.staff-wrap{margin:0 16px 16px;padding:14px;border-radius:16px;background:var(--surface-2);border:1px solid var(--border)}
+.staff-wrap h4{margin:0 0 8px;font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.staff-cta{display:block;width:100%;text-align:left;border:0;border-radius:16px;padding:14px 16px;background:linear-gradient(135deg,#0b63ce,#0d9488);color:#fff;cursor:pointer;box-shadow:0 10px 24px rgba(11,99,206,.28);line-height:1.35}
+.staff-cta .sc-k{display:block;font-size:10.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;opacity:.85}
+.staff-cta .sc-ko{display:block;font-size:17px;font-weight:800;margin-top:4px;word-break:keep-all}
+.staff-cta .sc-sub{font-size:12.5px;opacity:.88;margin-top:6px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.staff-cta .sc-sub span:last-child{flex:none;white-space:nowrap}
+.mini-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.alt-label{font-size:12px;color:var(--muted);margin-top:10px;display:block}
+.minicard{border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:12.5px;font-weight:650;padding:7px 10px;border-radius:10px;cursor:pointer}
+.mono{padding:0 16px 16px}
+.rec{border:1px solid var(--border);border-radius:16px;padding:14px 16px;background:var(--surface-2)}
+.rec .k{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--teal);font-weight:800}
+.rec h4{margin:4px 0 4px;font-size:15.5px;line-height:1.35}
+.rec p{margin:0 0 10px;font-size:13.5px;color:var(--muted);line-height:1.5}
+.rec .links{display:flex;flex-direction:column;gap:6px}
+.rec a.deep{display:inline-flex;align-items:center;gap:5px;color:var(--primary);font-weight:700;text-decoration:none;font-size:14px;line-height:1.35}
+.rec a.deep.extra{font-weight:600;font-size:13px;color:var(--muted)}
+.aff-slot{margin-top:11px;border:1px dashed var(--border);border-radius:10px;padding:8px 10px;font-size:11.5px;color:var(--muted);display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.aff-slot .slot-tag{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;color:var(--text)}
+.aff-slot .slot-state{font-size:11px;opacity:.9}
+.upgrade{margin-top:12px;border:1px solid var(--border);border-radius:16px;padding:14px 16px;background:linear-gradient(135deg,var(--surface-2),var(--surface))}
+.pill{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:var(--warn-soft);color:var(--warn);border:1px solid var(--border)}
+.upgrade h4{margin:8px 0 4px;font-size:15px;line-height:1.35}
+.upgrade p{margin:0 0 10px;font-size:13px;color:var(--muted);line-height:1.5}
+.upgrade button{width:100%;padding:11px;border-radius:12px;border:1px dashed var(--border);background:var(--surface);color:var(--muted);font-weight:700;font-size:13.5px;cursor:not-allowed}
+.foot{margin-top:22px;font-size:11.5px;color:var(--muted);text-align:center;line-height:1.65;padding:0 6px}
+.foot strong{color:var(--text);font-weight:700}
+.foot a{color:var(--muted)}
+.foot p{margin:0 0 6px}
+
+/* Quick cards */
+.search-wrap{margin-top:12px}
+.search{width:100%;padding:13px 14px;border-radius:14px;border:1.5px solid var(--border);background:var(--surface);color:var(--text);font:inherit;font-size:15px}
+.search::placeholder{color:var(--muted)}
+.search:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
+.filters{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.filters::-webkit-scrollbar{display:none}
+.filter{flex:none;padding:7px 12px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--muted);font-size:13px;font-weight:650;cursor:pointer}
+.filter[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:var(--primary-ink)}
+.qlist{margin-top:10px}
+.qcard{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:12px 14px;border-radius:14px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;margin-top:8px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.qcard:first-child{margin-top:0}
+.qcard .q-ic{width:36px;height:36px;flex:none;border-radius:10px;background:var(--surface-2);border:1px solid var(--border);display:grid;place-items:center;font-size:17px}
+.qcard .q-main{flex:1;min-width:0}
+.qcard .q-title{font-weight:700;font-size:14.5px;line-height:1.3}
+.qcard .q-ko{font-size:12.5px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qcard .arrow{flex:none;color:var(--muted);font-size:16px}
+.qempty{text-align:center;color:var(--muted);font-size:13.5px;padding:28px 10px}
+
+/* Modal */
+.modal{position:fixed;inset:0;z-index:100;background:var(--surface);display:flex;flex-direction:column;height:100vh;height:100dvh}
+.modal-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--border)}
+.modal-top .ml{font-size:12.5px;font-weight:700;color:var(--muted);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.modal-body{flex:1;overflow-y:auto;padding:24px 20px 18px;display:flex;flex-direction:column;gap:14px}
+.modal-ko{font-size:clamp(29px, 8.4vw, 44px);font-weight:800;line-height:1.34;letter-spacing:-.01em;word-break:keep-all;overflow-wrap:anywhere;margin:0}
+.modal-rom{font-size:16px;line-height:1.55;color:var(--primary);font-weight:600;overflow-wrap:anywhere;margin:0}
+.modal-en{font-size:17px;line-height:1.5;color:var(--muted);border-top:1px solid var(--border);padding-top:14px;margin:0}
+.modal-note{font-size:13px;color:var(--muted);background:var(--surface-2);border-radius:12px;padding:10px 12px;line-height:1.5}
+.modal-actions{padding:10px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--border);display:grid;grid-template-columns:1fr auto;gap:8px;background:var(--surface)}
+.btn-copy{padding:14px;border-radius:14px;border:0;background:var(--primary);color:var(--primary-ink);font-weight:800;font-size:15px;cursor:pointer}
+.btn-close{padding:14px 16px;border-radius:14px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-weight:700;font-size:14px;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(8px);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:13.5px;font-weight:700;z-index:200;opacity:0;pointer-events:none;transition:opacity .18s, transform .18s;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+noscript{display:block;margin:16px;padding:14px;border-radius:12px;background:var(--warn-soft);color:var(--text);font-size:14px}
+@media (max-width:340px){
+  .sit .emoji{width:36px;height:36px;font-size:19px}
+  .hero h2{font-size:19px}
+  .brand h1{font-size:14.5px}
+  .byline{font-size:10.5px}
+  .result{scroll-margin-top:170px}
+}
+@media (prefers-reduced-motion: reduce){
+  *{transition:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/><path d="M13.2 7.6L9.6 12.4h3.5l-1 4 3.6-4.8h-3.5l1-4z"/></svg>
+      </div>
+      <div>
+        <h1>Korea Payment &amp; Auth Rescue</h1>
+        <p class="byline">by K-Wave Guide · Last checked: Dec 2026</p>
+      </div>
+      <button id="themeBtn" class="icon-btn" type="button" aria-label="Toggle light and dark mode">🌙</button>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Tool sections">
+      <button class="tab" type="button" role="tab" id="tab-diag" data-tab="diag" aria-controls="panel-diag" aria-selected="true">🩺 Diagnose</button>
+      <button class="tab" type="button" role="tab" id="tab-cards" data-tab="cards" aria-controls="panel-cards" aria-selected="false" tabindex="-1">🆘 Quick Cards</button>
+    </nav>
+  </header>
+
+  <main id="main">
+    <noscript>This 10-second diagnostic runs entirely in your browser. Please enable JavaScript to use it — every staff card is still readable from the page source if you need it urgently.</noscript>
+
+    <!-- ============ TAB 1: DIAGNOSE ============ -->
+    <section id="panel-diag" class="panel" role="tabpanel" aria-labelledby="tab-diag">
+      <div class="hero">
+        <span class="hero-badge">Free · No sign-up · No tracking</span>
+        <h2>Stuck at checkout, a gate or an SMS code?</h2>
+        <p>Pick where you're stuck and what you have. In 3 taps: the likely cause, a 3-step fix, and a big Korean card to show staff.</p>
+      </div>
+
+      <section class="block" aria-labelledby="h-step1">
+        <div class="step-head">
+          <span class="step-num" aria-hidden="true">1</span>
+          <h3 id="h-step1">Where are you stuck?</h3>
+          <span class="hint">tap one</span>
+        </div>
+        <div id="situations"></div>
+      </section>
+
+      <section class="block" aria-labelledby="h-step2">
+        <div class="step-head">
+          <span class="step-num" aria-hidden="true">2</span>
+          <h3 id="h-step2">What do you have right now?</h3>
+        </div>
+        <div class="grp-label"><span>SIM / phone</span></div>
+        <div class="chips" id="simChips" role="group" aria-label="SIM type"></div>
+        <div class="grp-label"><span>Payment method</span></div>
+        <div class="chips" id="payChips" role="group" aria-label="Payment method"></div>
+      </section>
+
+      <section class="result" id="result" aria-live="polite" aria-atomic="true"></section>
+    </section>
+
+    <!-- ============ TAB 2: QUICK CARDS ============ -->
+    <section id="panel-cards" class="panel" aria-labelledby="tab-cards" hidden>
+      <div class="hero" style="padding-top:6px">
+        <h2 style="font-size:19px;margin-top:2px">Emergency staff cards</h2>
+        <p>No diagnosis needed. Search, tap, and show the big Korean text on your screen.</p>
+      </div>
+      <div class="search-wrap">
+        <input id="cardSearch" class="search" type="search" placeholder="Search: taxi, subway, kiosk, eSIM, KTX…" autocomplete="off" aria-label="Search staff cards">
+      </div>
+      <div class="filters" id="cardFilters" role="group" aria-label="Filter staff cards by situation"></div>
+      <div class="qlist" id="cardList"></div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p><strong>Last checked: Dec 2026 · Policies change often — always verify in the app before paying.</strong></p>
+    <p>Free informational tool by <a href="https://kwaveguide.blogspot.com" target="_blank" rel="noopener">K-Wave Guide</a>. Not affiliated with Baemin, Coupang, Korail, T-money, WOWPASS or any card issuer. Prices shown in KRW unless noted.</p>
+  </footer>
+</div>
+
+<!-- Fullscreen staff card modal -->
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalLabel" hidden>
+  <div class="modal-top">
+    <span class="ml" id="modalLabel">Staff card</span>
+    <button type="button" class="btn-close" id="modalClose" style="padding:8px 12px;font-size:13px">Close ✕</button>
+  </div>
+  <div class="modal-body">
+    <p class="modal-ko" id="modalKo" lang="ko"></p>
+    <p class="modal-rom" id="modalRom"></p>
+    <p class="modal-en" id="modalEn"></p>
+    <div class="modal-note" id="modalNote"></div>
+  </div>
+  <div class="modal-actions">
+    <button type="button" class="btn-copy" id="modalCopy">📋 Copy Korean text</button>
+    <button type="button" class="btn-close" id="modalClose2">Done</button>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* =========================================================
+     1. LINKS — only real, existing K-Wave Guide pages.
+     Affiliate links (Airalo / Trip.com via Travelpayouts) are
+     NOT connected in this prototype — see data-affiliate-slot.
+     ========================================================= */
+  var LINKS = {
+    home:    'https://kwaveguide.blogspot.com',
+    esim:    'https://kwaveguide.blogspot.com/2026/12/korea-esim-vs-sim-pocket-wifi-2026-010-number-guide.html',
+    transit: 'https://kwaveguide.blogspot.com/2026/12/seoul-transit-card-2026-tmoney-wowpass-climate-card.html',
+    subway:  'https://kwaveguide.blogspot.com/2026/12/seoul-subway-2026-2027-fares-transfer-last-train-night-bus.html',
+    ktx:     'https://kwaveguide.blogspot.com/2026/12/seoul-to-busan-ktx-day-trip-2026-guide.html',
+    cvs:     'https://kwaveguide.blogspot.com/2026/12/korean-street-food-convenience-store-must-tries-2026.html',
+    airport: 'https://kwaveguide.blogspot.com/2026/12/incheon-airport-to-seoul-2026-arex-bus-taxi-fares.html'
+  };
+
+  /* =========================================================
+     2. OPTIONS (Step 1 & Step 2)
+     ========================================================= */
+  var SITUATIONS = [
+    {id:'food',    emoji:'🛵', title:'Food Delivery',                 sub:'Baemin · Coupang Eats'},
+    {id:'transit', emoji:'🚇', title:'Transit / Taxi',                sub:'Subway · Bus · T-money · Kakao T'},
+    {id:'store',   emoji:'🏪', title:'Convenience Store / Offline Card', sub:'CU · GS25 · Kiosk'},
+    {id:'tickets', emoji:'🎟️', title:'Tickets / Online Booking',      sub:'KTX · Concerts · Attractions'},
+    {id:'sms',     emoji:'📱', title:'SMS / Phone Verification',      sub:'PASS · OTP · Guest Order'}
+  ];
+
+  var SIMS = [
+    {id:'data',    label:'Data-only eSIM',        title:'Data works, no Korean number — SMS can\'t reach you'},
+    {id:'kr010',   label:'Korean 010 number',     title:'Voice + SMS, passport check needed at a counter'},
+    {id:'roaming', label:'Roaming SMS works',     title:'Home SIM stays on and can receive texts'}
+  ];
+
+  var PAYS = [
+    {id:'card',     label:'Foreign Visa · Mastercard',     title:'Physical foreign card'},
+    {id:'applepay', label:'Apple Pay',                     title:'iPhone wallet'},
+    {id:'tmoney',   label:'T-money · WOWPASS · Namane',    title:'Prepaid transit / stored-value card'},
+    {id:'cash',     label:'Cash (KRW)',                    title:'Won cash'}
+  ];
+
+  /* =========================================================
+     3. STAFF CARDS (big Korean + romanization + English)
+     ========================================================= */
+  var CARDS = [
+    {
+      id:'staff-subway-single', sit:['transit'], ic:'🚇',
+      label:'Subway gate won\'t take my card',
+      ko:'해외 카드가 개찰구에서 안 돼요. 1회용 교통카드는 어디서 사나요?',
+      rom:'Hae-oe ka-deu-ga gae-chal-gu-e-seo an dwae-yo. Il-hoe-yong gyo-tong-ka-deu-neun eo-di-seo sa-na-yo?',
+      en:'My foreign card doesn\'t work at the subway gate. Where can I buy a single-journey ticket?',
+      note:'Show this at the station office (역무실) or next to the ticket machines.',
+      kw:'subway gate station ticket single journey 지하철 개찰구 교통카드 역무실'
+    },
+    {
+      id:'staff-tmoney-topup', sit:['transit','store'], ic:'💳',
+      label:'Top up T-money with cash',
+      ko:'티머니 카드에 현금으로 충전하고 싶어요. 얼마부터 충전되나요?',
+      rom:'Ti-meo-ni ka-deu-e hyeon-geum-eu-ro chung-jeon-ha-go si-peo-yo. Eol-ma-bu-teo chung-jeon-doe-na-yo?',
+      en:'I\'d like to top up my T-money card with cash. What\'s the minimum top-up?',
+      note:'Works at any convenience store counter (CU, GS25, 7-Eleven) and subway recharge machines.',
+      kw:'tmoney top up charge reload cash convenience store 충전 현금'
+    },
+    {
+      id:'staff-wowpass-topup', sit:['store','transit'], ic:'🟡',
+      label:'Top up my WOWPASS',
+      ko:'와우패스 카드에 돈을 충전하고 싶어요. 충전기를 어디서 쓰나요?',
+      rom:'Wa-u-pa-seu ka-deu-e don-eul chung-jeon-ha-go si-peo-yo. Chung-jeon-gi-reul eo-di-seo sseu-na-yo?',
+      en:'I\'d like to top up my WOWPASS card. Where is the top-up kiosk?',
+      note:'WOWPASS kiosks are usually in convenience stores and airport arrivals. T-money is a separate balance on the same card.',
+      kw:'wowpass top up charge kiosk wallet 와우패스 충전기'
+    },
+    {
+      id:'staff-wowpass-refund', sit:['store','transit'], ic:'💴',
+      label:'Refund my WOWPASS balance',
+      ko:'와우패스에 남은 돈을 환불하고 싶어요. 어떻게 하나요?',
+      rom:'Wa-u-pa-seu-e nam-eun don-eul hwan-bul-ha-go si-peo-yo. Eo-tteo-ke ha-na-yo?',
+      en:'I\'d like to refund the remaining balance on my WOWPASS card. How do I do that?',
+      note:'Refunds are done at a WOWPASS kiosk before you fly — the ₩6,000 registration fee is not refundable.',
+      kw:'wowpass refund balance leftover money 와우패스 환불 잔액'
+    },
+    {
+      id:'staff-card-declined', sit:['store','food','tickets'], ic:'❌',
+      label:'Card declined — try again or cash',
+      ko:'해외 카드가 거절됐어요. 다시 한번 시도해 주시거나 현금으로 내겠습니다.',
+      rom:'Hae-oe ka-deu-ga geo-jeol-dwaess-eo-yo. Da-si han-beon si-do-hae ju-si-geo-na hyeon-geum-eu-ro nae-get-seum-ni-da.',
+      en:'My foreign card was declined. Could you try it again, or I\'ll pay in cash.',
+      note:'Try chip insert instead of tap; if it fails again, pay cash. Magnetic stripe is often disabled on Korean readers.',
+      kw:'card declined refused payment cash foreign card 결제 거절 현금'
+    },
+    {
+      id:'staff-kiosk-assist', sit:['store'], ic:'🏪',
+      label:'Kiosk won\'t take my card — counter?',
+      ko:'키오스크에서 해외 카드가 안 돼요. 카운터에서 계산해 주실 수 있나요?',
+      rom:'Ki-o-seu-keu-e-seo hae-oe ka-deu-ga an dwae-yo. Ka-un-teo-e-seo gye-san-hae ju-sil su in-na-yo?',
+      en:'My foreign card doesn\'t work at the kiosk. Could I pay at the counter?',
+      note:'Show this at CU / GS25 / 7-Eleven. Staffed counters accept foreign cards and cash.',
+      kw:'kiosk self checkout counter convenience store cu gs25 편의점 키오스크 계산'
+    },
+    {
+      id:'staff-taxi-pay', sit:['transit'], ic:'🚕',
+      label:'Pay the taxi by card or cash',
+      ko:'택시비를 카드로 낼 수 있나요? 안 되면 현금으로 낼게요. 영수증 주세요.',
+      rom:'Taek-si-bi-reul ka-deu-ro nael su in-na-yo? An doe-myeon hyeon-geum-eu-ro nael-ge-yo. Yeong-su-jeung ju-se-yo.',
+      en:'Can I pay by card? If not, I\'ll pay cash. May I have a receipt, please?',
+      note:'Most Seoul taxis take T-money and cards; keep ₩10,000+ cash as a backup for late-night rides.',
+      kw:'taxi cab driver pay card cash receipt meter 택시 카드 현금 영수증'
+    },
+    {
+      id:'staff-number', sit:['sms','food'], ic:'📱',
+      label:'Get a Korean 010 number with my passport',
+      ko:'여권으로 한국 번호를 등록하고 싶어요. 지금 데이터는 되는데 전화와 문자가 안 돼요.',
+      rom:'Yeo-gwon-eu-ro han-guk beon-ho-reul deung-rok-ha-go si-peo-yo. Ji-geum de-i-teo-neun doe-neun-de jeon-hwa-wa mun-ja-ga an dwae-yo.',
+      en:'I\'d like to register for a Korean number with my passport. Data works, but calls and texts don\'t.',
+      note:'For SKT / KT / LG U+ counters at Incheon Airport or city stores. Bring your passport.',
+      kw:'korean number 010 passport sim esim voice sms register 유심 여권 번호 등록'
+    },
+    {
+      id:'staff-esim-swap', sit:['sms'], ic:'🔁',
+      label:'Switch data-only eSIM to a number plan',
+      ko:'데이터 전용 유심이라 문자를 못 받아요. 한국 번호를 쓸 수 있는 유심으로 바꿀 수 있나요?',
+      rom:'Di-i-teo jeon-yong yu-sim-i-ra mun-ja-reul mot ba-da-yo. Han-guk beon-ho-reul sseul su in-neun yu-sim-eu-ro ba-kkul su in-na-yo?',
+      en:'My eSIM is data-only and can\'t receive texts. Can I switch to a plan with a Korean phone number?',
+      note:'Ask at the airport roaming centre or a carrier store. Data + Voice plans give you a 010 number after passport check.',
+      kw:'esim data only swap change voice number sms 유심 교체 데이터 전용'
+    },
+    {
+      id:'staff-visitor-id', sit:['sms','tickets'], ic:'🪪',
+      label:'Tourist without a Korean ID number',
+      ko:'관광객이라 주민등록번호가 없어요. 여권으로 본인확인을 할 수 있는 방법이 있나요?',
+      rom:'Gwan-gwang-gaek-i-ra ju-min-deung-rok-beon-ho-ga eop-seo-yo. Yeo-gwon-eu-ro bon-in-hwak-in-eul hal su in-neun bang-beop-i in-na-yo?',
+      en:'I\'m a tourist and don\'t have a Korean resident number. Is there a way to verify my identity with my passport?',
+      note:'Useful at phone stores, bank desks and ticket counters. A tourist 010 line cannot pass PASS / 본인인증.',
+      kw:'tourist passport identity verification resident number 본인인증 여권 관광객 주민등록번호'
+    },
+    {
+      id:'staff-ktx-ticket', sit:['tickets'], ic:'🚄',
+      label:'Buy a KTX ticket with my passport',
+      ko:'여권으로 KTX 표를 사고 싶어요. 외국 카드로 결제할 수 있나요?',
+      rom:'Yeo-gwon-eu-ro KTX pyo-reul sa-go si-peo-yo. Oe-guk ka-deu-ro gyeol-je-hal su in-na-yo?',
+      en:'I\'d like to buy a KTX ticket with my passport. Can I pay with a foreign card?',
+      note:'Korail station ticket offices take passports and foreign cards; ticket machines also have an English menu.',
+      kw:'ktx korail train ticket station passport foreign card 기차 표 매표소'
+    },
+    {
+      id:'staff-delivery-leave', sit:['food'], ic:'🛵',
+      label:'Leave the delivery at the door',
+      ko:'배달 기사님, 문 앞에 두고 가 주세요. 감사합니다.',
+      rom:'Bae-dal gi-sa-nim, mun ap-e du-go ga ju-se-yo. Gam-sa-ham-ni-da.',
+      en:'Delivery rider, please leave it at the door. Thank you.',
+      note:'Add your room number or gate in the app notes. Works for hotel rooms too: "문 앞" = in front of the door.',
+      kw:'delivery rider driver door leave food baemin 배달 기사님 문 앞'
+    },
+    {
+      id:'staff-wait', sit:['transit','store','food','tickets','sms'], ic:'⏳',
+      label:'One moment — I\'ll use a translator',
+      ko:'잠시만 기다려 주세요. 번역기로 여쭐게요.',
+      rom:'Jam-si-man gi-da-ryeo ju-se-yo. Beon-yeok-gi-ro yeo-jjul-ge-yo.',
+      en:'One moment please — I\'ll ask using a translator.',
+      note:'A polite opener for any counter or taxi when you need a second to type.',
+      kw:'wait moment translator please 잠시만 기다려 번역기'
+    }
+  ];
+
+  var QUICK_FILTERS = [
+    {id:'all',     label:'All',      emoji:'✳️'},
+    {id:'food',    label:'Food',     emoji:'🛵'},
+    {id:'transit', label:'Transit',  emoji:'🚇'},
+    {id:'store',   label:'Store',    emoji:'🏪'},
+    {id:'tickets', label:'Tickets',  emoji:'🎟️'},
+    {id:'sms',     label:'Phone/SMS', emoji:'📱'}
+  ];
+
+  /* =========================================================
+     4. CONTEXTUAL RECOMMENDATION BLOCKS
+     slot = data-affiliate-slot key that stays EMPTY in this
+     prototype (no fake affiliate codes or links).
+     ========================================================= */
+  var REC = {
+    esim: {
+      kicker:'Official K-Wave Guide deep-dive',
+      title:'Need SMS or a Korean 010 number? eSIM vs SIM vs Pocket WiFi — and the 010 trap',
+      text:'Real 1–30 day prices (5-day data eSIM ₩27,500), which apps need a 010 number, and how the passport check works.',
+      postLabel:'Read the eSIM & 010 guide →', postUrl:LINKS.esim,
+      extraLabel:'Subway fares, transfers & last trains →', extraUrl:LINKS.subway,
+      slot:'airalo-esim', slotText:'Airalo eSIM deals (Travelpayouts, 12%)'
+    },
+    transit: {
+      kicker:'Official K-Wave Guide deep-dive',
+      title:'T-money vs WOWPASS vs Climate Card: don\'t overpay by $15',
+      text:'2026 fares, which pass wins at 4+ rides a day, and how to get leftover money back before you fly.',
+      postLabel:'Read the Seoul transit card guide →', postUrl:LINKS.transit,
+      extraLabel:'Subway fares, transfers & last trains →', extraUrl:LINKS.subway,
+      slot:'trip-com-transit', slotText:'Airport transfer & transit pass (Trip.com, 5%)'
+    },
+    store: {
+      kicker:'Official K-Wave Guide deep-dive',
+      title:'Which Seoul card actually works in shops, gates and taxis',
+      text:'T-money, WOWPASS and the short Climate Card pass compared — with 2026 refund rules and the ₩6,000 WOWPASS fee.',
+      postLabel:'Read the Seoul transit card guide →', postUrl:LINKS.transit,
+      extraLabel:'Convenience store must-tries (2026) →', extraUrl:LINKS.cvs,
+      slot:null
+    },
+    tickets: {
+      kicker:'Official K-Wave Guide deep-dive',
+      title:'Seoul → Busan by KTX (2026): fares, times and how to book',
+      text:'Book up to 2 months ahead on Korail\'s English site from 07:00 — Seoul–Busan standard ₩54,400 one way.',
+      postLabel:'Read the KTX day-trip guide →', postUrl:LINKS.ktx,
+      extraLabel:'Incheon Airport → Seoul: train, bus or taxi →', extraUrl:LINKS.airport,
+      slot:'trip-com-tickets', slotText:'KTX & attraction tickets (Trip.com, 2–4%)'
+    }
+  };
+
+  /* =========================================================
+     5. DIAGNOSIS ENGINE
+     Every fact below was checked in Dec 2026 (K-Wave Guide
+     posts 36, 41, 44, 11 & app help pages). Rules change —
+     the README has a monthly re-check list.
+     ========================================================= */
+  function diagFood(sim, pay){
+    var title = '', why = [], card = 'staff-delivery-leave', alt = [], rec = REC.esim;
+    if (sim === 'data') {
+      title = 'The SMS code can\'t reach a data-only eSIM';
+      why.push('A data-only eSIM has no Korean number, so Baemin guest checkout and Coupang Eats sign-up can\'t deliver their verification text. Data works — texts don\'t.');
+      card = 'staff-number'; alt = ['staff-delivery-leave'];
+    } else if (sim === 'kr010') {
+      title = 'Most likely Coupang Eats 본인인증 — not SMS';
+      why.push('A Korean 010 number receives app SMS codes, but a tourist 010 still can\'t pass the full Korean identity check (본인인증) that Coupang Eats sign-up may ask for.');
+      alt = ['staff-visitor-id'];
+    } else if (sim === 'roaming') {
+      title = 'Coupang Eats blocks at sign-up; Baemin can text your home number';
+      why.push('With your home SIM on (data roaming OFF) your SMS codes still arrive. Baemin guest order accepts a foreign number; Coupang Eats still wants Korean account verification.');
+      alt = ['staff-visitor-id'];
+    }
+    if (pay === 'tmoney') {
+      title = title || 'Food apps don\'t take T-money or WOWPASS';
+      why.push('T-money, WOWPASS and Namane are prepaid transit cards — Baemin and Coupang Eats don\'t accept them.');
+      card = 'staff-card-declined'; if (alt.indexOf('staff-delivery-leave') < 0) alt.push('staff-delivery-leave');
+    } else if (pay === 'cash') {
+      title = title || 'There is no cash-on-delivery option';
+      why.push('Korean food delivery is paid inside the app — cash is not an option at checkout.');
+      card = 'staff-card-declined';
+    } else if (pay === 'applepay') {
+      why.push('Baemin added foreign-card Apple Pay on 2 Jun 2026. If it\'s refused, your bank is blocking a Korean merchant — the physical card usually works.');
+    } else if (pay === 'card') {
+      why.push('Baemin accepts foreign Visa/Mastercard (plus foreign-card Apple Pay since 2 Jun 2026). Coupang Eats allows foreign cards, but the account-verification wall is the usual blocker.');
+    }
+    if (!title) title = 'Most food-app failures are the SMS code or the card route — not your phone';
+    if (!why.length) why.push('Food apps fail either when the verification text can\'t be delivered, or when the payment isn\'t routed through the app\'s foreign-card path.');
+    if (why.length > 2) why = why.slice(0, 2);
+
+    var steps = [
+      'Open <b>Baemin → Guest order (비회원 주문)</b> and enter a number that can receive SMS: your home number (home SIM on, data roaming OFF) or a Korean 010.',
+      'At payment choose the <b>foreign card / Apple Pay</b> path. Baemin takes foreign Visa/Mastercard and foreign-card Apple Pay (since 2 Jun 2026). Skip Coupang Eats if it demands Korean 본인인증.',
+      (sim === 'data')
+        ? 'No SMS at all? At the airport counter switch to a <b>Data + Voice 010 plan</b> (KT: 3 days ₩23,500 · 5 days ₩33,000 · 7 days ₩40,500). The number activates after a passport check.'
+        : 'Keep your SMS-capable SIM active: Settings → home SIM ON, Data Roaming OFF, and your Korean eSIM as the data line.',
+      'Need food now? A convenience-store meal (CU / GS25) or a restaurant on <b>CatchTable Global</b> needs no Korean number — or ask your hotel front desk to order to the hotel address.'
+    ];
+    var switches = [
+      {name:'Baemin guest checkout', note:'SMS code to a home number or 010 · foreign cards accepted'},
+      {name:'CatchTable Global', note:'Restaurant queue & booking without a Korean number'},
+      {name:'Convenience store (CU / GS25)', note:'Counter takes foreign cards and cash'},
+      {name:'Hotel front desk', note:'Ask them to order delivery to the hotel'}
+    ];
+    if (sim === 'data' && pay !== 'tmoney' && pay !== 'cash') card = 'staff-number';
+    return {title:title, why:why, steps:steps, switches:switches, cardId:card, altCards:alt, rec:rec};
+  }
+
+  function diagTransit(sim, pay){
+    var title = '', why = [], card = 'staff-subway-single', alt = ['staff-tmoney-topup','staff-taxi-pay'], rec = REC.transit;
+    if (pay === 'card' || pay === 'applepay') {
+      title = 'Seoul gates don\'t read foreign Visa / Mastercard contactless';
+      why.push('Subway and bus gates want a T-money chip — a ₩3,000 plastic card, or T-money added in Apple Wallet. Tapping a foreign card, even in Apple Pay, is rejected.');
+    } else if (pay === 'tmoney') {
+      title = 'The T-money chip has its own balance — the ₩ wallet doesn\'t count';
+      why.push('On WOWPASS, the T-money chip and the ₩ wallet are two separate balances. If the T-money side is empty, the gate rejects the card.');
+      card = 'staff-tmoney-topup'; alt = ['staff-wowpass-topup','staff-taxi-pay'];
+    } else if (pay === 'cash') {
+      title = 'Cash buys only single-journey tickets — no buses, no transfers';
+      why.push('Station machines sell a single ticket for ₩1,650 plus a ₩500 deposit (returned at the exit gate). It doesn\'t cover buses or free transfers.');
+      alt = ['staff-tmoney-topup','staff-taxi-pay'];
+    } else {
+      title = 'The gate needs a T-money chip — not a foreign card, not cash';
+      why.push('Seoul\'s subway and bus gates read only T-money. Foreign Visa/Mastercard contactless doesn\'t work at the gate, even inside Apple Pay.');
+    }
+    if (sim === 'data') why.push('For taxis, Kakao T may text a code your data-only eSIM can\'t receive — use k.ride (Google / Apple / email sign-up) instead.');
+    else if (sim === 'kr010') why.push('A Korean 010 number can receive the SMS code for Kakao T sign-up.');
+
+    var steps = [
+      'Buy a <b>T-money card at any convenience store</b> (₩3,000–5,000) and load cash. On iPhone: MobileTmoney app → "Foreigner" → add T-money to Apple Wallet and top up with Mastercard, Amex, JCB or UnionPay (Visa not supported, Dec 2026).',
+      'Staying in Seoul and riding <b>4+ times a day</b>? Short Climate Card pass: 1d ₩5,000 · 2d ₩8,000 · 3d ₩10,000 · 5d ₩15,000 · 7d ₩20,000 + ₩3,000 card. The 30-day pass ended 1 Oct 2026.',
+      'Fare is <b>₩1,550</b> per subway ride (first 10 km) and ₩1,500 per bus. Always <b>tap off</b>: since 7 Mar 2026 a missed exit tap adds ₩1,550 to your next boarding. Free transfers within 30 min (60 min from 21:00).',
+      'Taxi: pay with T-money, card or cash — late-night meter +40% from 23:00 to 02:00 (base ₩6,700). Last trains: weekdays 00:40–00:58, Sat/Sun/holidays 23:45–00:05; night buses ₩2,500.'
+    ];
+    var switches = [
+      {name:'T-money card', note:'₩3,000–5,000 · works nationwide on subway, bus, taxi and CVS'},
+      {name:'Climate Card short pass', note:'Seoul only · 1–7 days · wins at 4+ rides a day'},
+      {name:'k.ride', note:'Taxi without a Korean number (Google / Apple / email sign-up)'},
+      {name:'Night bus (N routes)', note:'₩2,500 · 23:00–06:00 · 14 routes'}
+    ];
+    return {title:title, why:why, steps:steps, switches:switches, cardId:card, altCards:alt, rec:rec};
+  }
+
+  function diagStore(sim, pay){
+    var title = '', why = [], card = 'staff-kiosk-assist', alt = ['staff-card-declined'], rec = REC.store;
+    if (pay === 'card') {
+      title = 'Most likely the kiosk — not your card';
+      why.push('CU and GS25 counters take foreign Visa/Mastercard, but many self-checkout kiosks accept only Korean-issued cards. A decline at a kiosk often means the machine, not your card.');
+      alt = ['staff-card-declined'];
+    } else if (pay === 'applepay') {
+      title = 'Kiosk readers often reject foreign contactless (Apple Pay)';
+      why.push('Apple Pay works only at readers that take international contactless cards. Many Korean kiosks are Korean-card only — the staffed counter is the fix.');
+      alt = ['staff-card-declined'];
+    } else if (pay === 'tmoney') {
+      title = 'The WOWPASS ₩ wallet is empty — or you\'re using the wrong balance';
+      why.push('WOWPASS and T-money can pay at convenience stores, but WOWPASS\'s ₩ wallet is separate from its T-money chip. An empty prepaid wallet fails at the register.');
+      card = 'staff-wowpass-topup'; alt = ['staff-tmoney-topup','staff-wowpass-refund'];
+    } else if (pay === 'cash') {
+      title = 'Cash always works — the issue is probably change or a kiosk';
+      why.push('Won cash is accepted at every CVS counter and kiosk. Kiosks return coins; staffed counters can break larger notes.');
+      alt = ['staff-card-declined'];
+    } else {
+      title = 'Kiosks are often Korean-card only — the counter is the fix';
+      why.push('Most CU / GS25 counters accept foreign Visa/Mastercard; some self-checkout kiosks and older readers do not.');
+    }
+    var steps = [
+      'Skip the kiosk: take the item to the <b>counter and pay there</b> — show the staff card below.',
+      'Try the physical card with <b>chip insert (not tap)</b> at the counter reader; if it\'s declined again, pay cash.',
+      'Paying with WOWPASS? Top up the <b>₩ wallet at a WOWPASS kiosk</b> — the T-money chip and the ₩ wallet are separate balances.',
+      'No phone number is needed to pay (skip loyalty prompts). Keep ₩10,000–20,000 cash as a backup; CVS ATMs take foreign cards.'
+    ];
+    var switches = [
+      {name:'Pay at the counter', note:'CU / GS25 staff accept foreign cards and cash'},
+      {name:'Cash (KRW)', note:'Always accepted; kiosks give coins'},
+      {name:'WOWPASS ₩ wallet', note:'Prepaid ₩ wallet · top up at a WOWPASS kiosk'},
+      {name:'T-money', note:'Top up with cash at any CVS counter'}
+    ];
+    return {title:title, why:why, steps:steps, switches:switches, cardId:card, altCards:alt, rec:rec};
+  }
+
+  function diagTickets(sim, pay){
+    var title = '', why = [], card = 'staff-ktx-ticket', alt = ['staff-visitor-id'], rec = REC.tickets;
+    if (pay === 'card') {
+      title = 'Korean booking sites often refuse foreign cards at the payment step';
+      why.push('KTX, concert and attraction sites usually go through a Korean-only payment gateway. A foreign Visa/Mastercard is declined there even when the card itself is fine.');
+    } else if (pay === 'applepay') {
+      title = 'Korean ticketing sites rarely offer Apple Pay';
+      why.push('Korail, concert and attraction checkouts usually take a Korean card or Korean PG — Apple Pay is rarely an option.');
+    } else if (pay === 'tmoney') {
+      title = 'Prepaid transit cards can\'t buy KTX, concert or attraction tickets';
+      why.push('T-money, WOWPASS and Namane are for rides and shops — ticketing sites don\'t accept them as a payment method.');
+      card = 'staff-card-declined'; alt = ['staff-visitor-id'];
+    } else if (pay === 'cash') {
+      title = 'Cash works at station counters — not online';
+      why.push('Korail station counters take cash and foreign cards with your passport. Online booking still needs a card the Korean site accepts.');
+    } else {
+      title = 'Korean ticketing sites are the wall — use the foreigner route';
+      why.push('Korean booking sites often refuse foreign cards and ask for 본인인증 (Korean ID + phone) — a tourist SIM can\'t pass that.');
+    }
+    if (sim === 'data' || sim === 'kr010' || sim === 'roaming') {
+      why.push('Many Korean booking sites ask for 본인인증 with a Korean ID. A data-only eSIM, a foreign number or a tourist 010 can\'t pass it — book through the English / foreigner page.');
+    } else {
+      why.push('Many Korean booking sites ask for 본인인증 (Korean ID + phone). A tourist SIM can\'t pass it — book through the English / foreigner page.');
+    }
+    if (why.length > 2) why = why.slice(0, 2);
+
+    var steps = [
+      '<b>KTX:</b> book on Korail\'s English site (opens up to 2 months ahead, from 07:00) or buy at the station counter with your passport. Seoul–Busan standard is ₩54,400.',
+      'If the card is refused online, try a second card — or pay at the station counter or machine (choose the English menu / foreign card option when shown).',
+      'Attractions and tours: book through international platforms (<b>Trip.com, Klook</b>) or the official English site — no Korean phone verification needed.',
+      'Concerts: use the ticketing site\'s <b>Global / foreigner page</b> and save the ticket offline — some venues check the booking name against your passport.',
+      'If a site demands Korean 본인인증, stop — a tourist SIM can\'t pass it. Switch to the foreigner route above.'
+    ];
+    var switches = [
+      {name:'Korail English site', note:'Opens 2 months ahead · 07:00 · foreign cards'},
+      {name:'Station counter (passport)', note:'KTX tickets · cash or foreign card'},
+      {name:'Trip.com / Klook', note:'KTX, tours and attraction tickets · international cards'},
+      {name:'Official English site', note:'No Korean phone verification on the Global page'}
+    ];
+    return {title:title, why:why, steps:steps, switches:switches, cardId:card, altCards:alt, rec:rec};
+  }
+
+  function diagSms(sim, pay){
+    var title = '', why = [], card = 'staff-number', alt = ['staff-esim-swap','staff-visitor-id'], rec = REC.esim;
+    if (sim === 'data') {
+      title = 'A data-only eSIM can\'t receive any SMS code';
+      why.push('Data-only means no Korean number and no texts. Any app that sends a verification code — Baemin guest checkout, Kakao T, some waitlist kiosks — cannot reach your phone.');
+      card = 'staff-esim-swap'; alt = ['staff-number','staff-visitor-id'];
+    } else if (sim === 'kr010') {
+      title = 'A tourist 010 gets app codes — but not PASS / bank 본인인증';
+      why.push('A Korean 010 number receives app SMS codes (Baemin, Kakao T) after passport registration. But it isn\'t linked to a Korean ID, so PASS, bank and government 본인인증 fail.');
+      card = 'staff-visitor-id'; alt = ['staff-number','staff-esim-swap'];
+    } else if (sim === 'roaming') {
+      title = 'Foreign numbers pass app SMS — never PASS 본인인증';
+      why.push('Keep your home SIM on (data roaming OFF) and SMS codes still arrive. Baemin guest order accepts a foreign number — but PASS and bank verification need a Korean ID.');
+      card = 'staff-visitor-id'; alt = ['staff-number','staff-esim-swap'];
+    } else {
+      title = 'Depends who\'s asking: an app SMS code, or PASS / 본인인증';
+      why.push('An app code (Baemin guest order, Kakao T) just needs a number that can receive texts. PASS, bank and government 본인인증 need a Korean ID — no tourist SIM can pass those.');
+    }
+    if (pay === 'tmoney') why.push('You\'ll also need a card or Apple Pay for the payment itself — T-money isn\'t accepted by apps.');
+    else if (pay === 'cash') why.push('Guest orders are still paid inside the app — have a foreign card or Apple Pay ready once the code arrives.');
+
+    var steps = [
+      'Check who is asking: an <b>app SMS code</b> → any number that can receive texts works; <b>PASS / bank / government 본인인증</b> → a tourist SIM can\'t pass, so use the foreigner route.',
+      'Data-only eSIM? At the airport counter switch to a <b>Data + Voice 010 plan</b> (KT: 3 days ₩23,500 · 5 days ₩33,000 · 7 days ₩40,500). The number activates after a passport check — SKT online 08:00–22:00, or the airport roaming centre outside those hours.',
+      'Or keep your home number for SMS: Settings → home SIM ON, Data Roaming OFF, Korean eSIM as the data line.',
+      'Apps with an official foreigner route: <b>k.ride</b> (taxi, Google / Apple / email), <b>CatchTable Global</b> (restaurants), <b>Naver Map</b> (passport verification since 4 Jun 2026), <b>Baemin guest checkout</b> (texts your home number).',
+      'Don\'t hunt for a PASS workaround: PASS can\'t be completed on a visitor line. For hotels, tickets or SIM registration, your passport is the ID.'
+    ];
+    var switches = [
+      {name:'Data + Voice 010 plan', note:'Airport counter · number after passport check'},
+      {name:'Keep home SIM for SMS', note:'Home SIM ON · Data Roaming OFF · eSIM for data'},
+      {name:'k.ride', note:'Taxi · Google / Apple / email sign-up'},
+      {name:'CatchTable Global', note:'Restaurants · no Korean number'},
+      {name:'Baemin guest order', note:'Texts a verification code to your home number'}
+    ];
+    return {title:title, why:why, steps:steps, switches:switches, cardId:card, altCards:alt, rec:rec};
+  }
+
+  function buildDiag(s, sim, pay){
+    if (s === 'food') return diagFood(sim, pay);
+    if (s === 'transit') return diagTransit(sim, pay);
+    if (s === 'store') return diagStore(sim, pay);
+    if (s === 'tickets') return diagTickets(sim, pay);
+    return diagSms(sim, pay);
+  }
+
+  /* =========================================================
+     6. STATE & HELPERS
+     ========================================================= */
+  var state = {situation:null, sim:null, pay:null, checked:{}, autoScrolled:false};
+  var qstate = {q:'', cat:'all'};
+
+  function byId(list, id){ for (var i=0;i<list.length;i++){ if (list[i].id === id) return list[i]; } return null; }
+  function sitById(id){ return byId(SITUATIONS, id); }
+  function simById(id){ return byId(SIMS, id); }
+  function payById(id){ return byId(PAYS, id); }
+  function cardById(id){ return byId(CARDS, id); }
+  function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+  var $ = function(id){ return document.getElementById(id); };
+  var SCROLL_B = (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth';
+
+  /* =========================================================
+     7. RENDER STEP 1 & STEP 2
+     ========================================================= */
+  function renderOptions(){
+    $('situations').innerHTML = SITUATIONS.map(function(x){
+      return '<button type="button" class="sit" data-sit="' + x.id + '" aria-pressed="false">' +
+        '<span class="emoji" aria-hidden="true">' + x.emoji + '</span>' +
+        '<span><span class="t" style="display:block">' + esc(x.title) + '</span><span class="d" style="display:block">' + esc(x.sub) + '</span></span>' +
+        '<span class="check" aria-hidden="true">✓</span></button>';
+    }).join('');
+
+    $('simChips').innerHTML = SIMS.map(function(x){
+      return '<button type="button" class="chip" data-sim="' + x.id + '" aria-pressed="false" title="' + esc(x.title) + '">' +
+        '<span class="dot" aria-hidden="true"></span>' + esc(x.label) + '</button>';
+    }).join('');
+
+    $('payChips').innerHTML = PAYS.map(function(x){
+      return '<button type="button" class="chip" data-pay="' + x.id + '" aria-pressed="false" title="' + esc(x.title) + '">' +
+        '<span class="dot" aria-hidden="true"></span>' + esc(x.label) + '</button>';
+    }).join('');
+  }
+
+  function syncPressed(){
+    [].slice.call(document.querySelectorAll('[data-sit]')).forEach(function(b){
+      b.setAttribute('aria-pressed', b.getAttribute('data-sit') === state.situation ? 'true' : 'false');
+    });
+    [].slice.call(document.querySelectorAll('[data-sim]')).forEach(function(b){
+      b.setAttribute('aria-pressed', b.getAttribute('data-sim') === state.sim ? 'true' : 'false');
+    });
+    [].slice.call(document.querySelectorAll('[data-pay]')).forEach(function(b){
+      b.setAttribute('aria-pressed', b.getAttribute('data-pay') === state.pay ? 'true' : 'false');
+    });
+  }
+
+  /* =========================================================
+     8. RENDER RESULT
+     ========================================================= */
+  function renderResult(){
+    var box = $('result');
+    var s = state.situation;
+    if (!s) {
+      box.innerHTML = '<div class="res-empty"><span class="re-ic" aria-hidden="true">🩺</span>' +
+        '<strong>Your 10-second diagnosis appears here</strong>' +
+        '<span>Pick where you\'re stuck above — add your SIM and payment for the sharpest answer.</span></div>';
+      return;
+    }
+    var d = buildDiag(s, state.sim, state.pay);
+    var sit = sitById(s);
+    var partial = !state.sim && !state.pay;
+
+    var tags = '<span class="tagchip">' + esc(sit.emoji + ' ' + sit.title) + '</span>';
+    if (state.sim) tags += '<span class="tagchip">SIM: ' + esc(simById(state.sim).label) + '</span>';
+    if (state.pay) tags += '<span class="tagchip">Pay: ' + esc(payById(state.pay).label) + '</span>';
+
+    var whyHtml = d.why.map(function(p){ return '<p>' + p + '</p>'; }).join('');
+
+    var stepsHtml = d.steps.map(function(st, i){
+      var key = s + '|' + (state.sim || '-') + '|' + (state.pay || '-') + '|' + i;
+      var on = !!state.checked[key];
+      return '<label class="step' + (on ? ' done' : '') + '">' +
+        '<input type="checkbox" data-key="' + esc(key) + '"' + (on ? ' checked' : '') + ' aria-label="Step ' + (i+1) + ' done">' +
+        '<span class="n" aria-hidden="true">' + (i+1) + '</span>' +
+        '<span class="txt">' + st + '</span></label>';
+    }).join('');
+
+    var swHtml = d.switches.map(function(w){
+      return '<div class="sw"><span class="sw-ic" aria-hidden="true">↪</span><span><b>' + esc(w.name) + '</b><span>' + esc(w.note) + '</span></span></div>';
+    }).join('');
+
+    var top = cardById(d.cardId);
+    var altIds = (d.altCards || []).filter(function(id){ return id !== d.cardId && cardById(id); });
+    var altHtml = '';
+    if (altIds.length) {
+      altHtml = '<span class="alt-label">Also useful for this situation</span><div class="mini-list">' +
+        altIds.map(function(id){ var c = cardById(id); return '<button type="button" class="minicard" data-card-open="' + c.id + '">' + esc(c.label) + '</button>'; }).join('') + '</div>';
+    }
+
+    var rec = d.rec;
+    var slotHtml = '';
+    if (rec.slot) {
+      /* AFFILIATE SLOT (empty in prototype).
+         To connect later: replace the inner content of this div with your Travelpayouts
+         link (target="_blank" rel="sponsored noopener") and add a disclosure line. */
+      slotHtml = '<div class="aff-slot" data-affiliate-slot="' + esc(rec.slot) + '" data-state="empty">' +
+        '<span class="slot-tag">data-affiliate-slot="' + esc(rec.slot) + '"</span>' +
+        '<span class="slot-state">' + esc(rec.slotText) + ' · not connected in prototype</span></div>';
+    }
+
+    var recHtml = '<div class="mono">' +
+      '<div class="rec">' +
+        '<span class="k">' + esc(rec.kicker) + '</span>' +
+        '<h4>' + esc(rec.title) + '</h4>' +
+        '<p>' + esc(rec.text) + '</p>' +
+        '<div class="links">' +
+          '<a class="deep" href="' + rec.postUrl + '" target="_blank" rel="noopener">' + esc(rec.postLabel) + '</a>' +
+          (rec.extraUrl ? '<a class="deep extra" href="' + rec.extraUrl + '" target="_blank" rel="noopener">' + esc(rec.extraLabel) + '</a>' : '') +
+        '</div>' + slotHtml +
+      '</div>' +
+      '<div class="upgrade">' +
+        '<span class="pill">Preview · Coming soon</span>' +
+        '<h4>Offline Rescue Pack — $4.99–$7</h4>' +
+        '<p>30 full-screen staff cards + the 2026–2027 app-by-app foreign-card checklist. Works in airplane mode. Not on sale yet — payment is not connected.</p>' +
+        '<button type="button" disabled aria-disabled="true">🔒 Coming soon — no payment connected</button>' +
+      '</div>' +
+    '</div>';
+
+    var partialHtml = partial ? '<div class="sw" style="margin:12px 16px 0;border-style:solid;background:var(--surface-2)"><span class="sw-ic" aria-hidden="true">💡</span><span><b>Sharpen this</b><span>Add your SIM type and payment method in Step 2 — the steps below adapt to what you actually have.</span></span></div>' : '';
+
+    box.innerHTML = '<div class="res-card">' +
+      '<div class="res-top">' +
+        '<div class="res-badges"><span class="ready">Diagnosis ready</span><button type="button" class="reset" id="resetBtn">Start over</button></div>' +
+        '<div class="tag-row">' + tags + '</div>' +
+      '</div>' +
+      partialHtml +
+      '<div class="why" role="group" aria-label="Why it failed">' +
+        '<span class="k">Why it failed</span>' +
+        '<h3>' + esc(d.title) + '</h3>' + whyHtml +
+      '</div>' +
+      '<div class="sec">' +
+        '<h4><span class="ic" aria-hidden="true">✅</span>Do this right now</h4>' + stepsHtml +
+      '</div>' +
+      '<div class="sec">' +
+        '<h4><span class="ic" aria-hidden="true">🔀</span>If stuck → switch to</h4>' + swHtml +
+      '</div>' +
+      '<div class="staff-wrap">' +
+        '<h4>🪪 Show staff card · matched to your answer</h4>' +
+        '<button type="button" class="staff-cta" data-card-open="' + top.id + '">' +
+          '<span class="sc-k">Tap to show fullscreen · big Korean</span>' +
+          '<span class="sc-ko" lang="ko">' + esc(top.ko) + '</span>' +
+          '<span class="sc-sub"><span>' + esc(top.label) + '</span><span>Open ↗</span></span>' +
+        '</button>' + altHtml +
+      '</div>' +
+      recHtml +
+    '</div>';
+
+    if (state.situation && state.sim && state.pay && !state.autoScrolled) {
+      state.autoScrolled = true;
+      setTimeout(function(){
+        var r = $('result');
+        if (r && r.scrollIntoView) r.scrollIntoView({behavior:SCROLL_B, block:'start'});
+      }, 60);
+    }
+  }
+
+  function sync(){
+    syncPressed();
+    renderResult();
+  }
+
+  /* =========================================================
+     9. QUICK CARDS TAB
+     ========================================================= */
+  function cardMatches(c, q){
+    if (!q) return true;
+    var hay = (c.label + ' ' + c.ko + ' ' + c.en + ' ' + c.kw + ' ' + c.sit.join(' ')).toLowerCase();
+    return q.split(/\s+/).every(function(term){ return hay.indexOf(term) >= 0; });
+  }
+
+  function renderFilters(){
+    $('cardFilters').innerHTML = QUICK_FILTERS.map(function(f){
+      return '<button type="button" class="filter" data-cat="' + f.id + '" aria-pressed="' + (qstate.cat === f.id ? 'true' : 'false') + '">' + f.emoji + ' ' + esc(f.label) + '</button>';
+    }).join('');
+  }
+
+  function renderQuick(){
+    var q = qstate.q.trim().toLowerCase();
+    var list = CARDS.filter(function(c){
+      var catOk = qstate.cat === 'all' || c.sit.indexOf(qstate.cat) >= 0;
+      return catOk && cardMatches(c, q);
+    });
+    if (!list.length) {
+      $('cardList').innerHTML = '<div class="qempty">No card matches "' + esc(qstate.q) + '".<br>Try "taxi", "subway", "kiosk", "eSIM" or "KTX".</div>';
+      return;
+    }
+    $('cardList').innerHTML = list.map(function(c){
+      return '<button type="button" class="qcard" data-card-open="' + c.id + '">' +
+        '<span class="q-ic" aria-hidden="true">' + c.ic + '</span>' +
+        '<span class="q-main"><span class="q-title" style="display:block">' + esc(c.label) + '</span><span class="q-ko" lang="ko" style="display:block">' + esc(c.ko) + '</span></span>' +
+        '<span class="arrow" aria-hidden="true">›</span></button>';
+    }).join('');
+  }
+
+  /* =========================================================
+     10. MODAL (fullscreen staff card)
+     ========================================================= */
+  var modal = $('modal');
+  var lastFocus = null;
+  var modalCardId = null;
+  var toastTimer = null;
+
+  function toast(msg){
+    var t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 1900);
+  }
+
+  function openCard(id){
+    var c = cardById(id);
+    if (!c) return;
+    lastFocus = document.activeElement;
+    modalCardId = id;
+    $('modalLabel').textContent = c.label;
+    $('modalKo').textContent = c.ko;
+    $('modalRom').textContent = c.rom;
+    $('modalEn').textContent = c.en;
+    $('modalNote').textContent = c.note || '';
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    $('modalClose').focus();
+  }
+
+  function closeCard(){
+    if (modal.hidden) return;
+    modal.hidden = true;
+    document.body.style.overflow = '';
+    if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) {} }
+  }
+
+  function fallbackCopy(txt){
+    var ta = document.createElement('textarea');
+    ta.value = txt;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    toast(ok ? 'Copied — paste it anywhere' : 'Copy failed — select the text manually');
+  }
+
+  function copyCard(){
+    var c = cardById(modalCardId);
+    if (!c) return;
+    var txt = c.ko + '\n' + c.rom + '\n' + c.en;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function(){ toast('Copied — paste it anywhere'); }, function(){ fallbackCopy(txt); });
+    } else {
+      fallbackCopy(txt);
+    }
+  }
+
+  /* =========================================================
+     11. THEME TOGGLE
+     ========================================================= */
+  var root = document.documentElement;
+  var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+  function effectiveTheme(){
+    return root.getAttribute('data-theme') || (mq && mq.matches ? 'dark' : 'light');
+  }
+  function syncThemeBtn(){
+    var eff = effectiveTheme();
+    var next = eff === 'dark' ? 'light' : 'dark';
+    var btn = $('themeBtn');
+    btn.textContent = eff === 'dark' ? '☀️' : '🌙';
+    btn.setAttribute('aria-label', 'Switch to ' + next + ' mode');
+    btn.title = 'Switch to ' + next + ' mode';
+  }
+  try {
+    var saved = localStorage.getItem('kpar-theme');
+    if (saved === 'light' || saved === 'dark') root.setAttribute('data-theme', saved);
+  } catch (e) {}
+  syncThemeBtn();
+  if (mq) {
+    if (mq.addEventListener) mq.addEventListener('change', syncThemeBtn);
+    else if (mq.addListener) mq.addListener(syncThemeBtn);
+  }
+
+  /* =========================================================
+     12. TABS
+     ========================================================= */
+  function selectTab(name){
+    [].slice.call(document.querySelectorAll('[role="tab"]')).forEach(function(t){
+      var on = t.getAttribute('data-tab') === name;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+    });
+    $('panel-diag').hidden = name !== 'diag';
+    $('panel-cards').hidden = name !== 'cards';
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    window.scrollTo(0, 0);
+  }
+
+  /* =========================================================
+     13. EVENT WIRING
+     ========================================================= */
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    var tab = t.closest ? t.closest('[data-tab]') : null;
+    if (tab) { selectTab(tab.getAttribute('data-tab')); return; }
+
+    var sit = t.closest ? t.closest('[data-sit]') : null;
+    if (sit) {
+      var sid = sit.getAttribute('data-sit');
+      state.situation = (state.situation === sid) ? null : sid;
+      state.autoScrolled = false;
+      sync();
+      return;
+    }
+    var sim = t.closest ? t.closest('[data-sim]') : null;
+    if (sim) {
+      var sid2 = sim.getAttribute('data-sim');
+      state.sim = (state.sim === sid2) ? null : sid2;
+      sync();
+      return;
+    }
+    var pay = t.closest ? t.closest('[data-pay]') : null;
+    if (pay) {
+      var pid = pay.getAttribute('data-pay');
+      state.pay = (state.pay === pid) ? null : pid;
+      sync();
+      return;
+    }
+    var open = t.closest ? t.closest('[data-card-open]') : null;
+    if (open) { openCard(open.getAttribute('data-card-open')); return; }
+
+    if (t && t.id === 'resetBtn') {
+      state.situation = null; state.sim = null; state.pay = null; state.autoScrolled = false;
+      sync();
+      var top = $('situations');
+      if (top && top.scrollIntoView) top.scrollIntoView({behavior:SCROLL_B, block:'start'});
+      return;
+    }
+    var cat = t.closest ? t.closest('[data-cat]') : null;
+    if (cat) {
+      qstate.cat = cat.getAttribute('data-cat');
+      renderFilters();
+      renderQuick();
+      return;
+    }
+    if (t && (t.id === 'modalClose' || t.id === 'modalClose2')) { closeCard(); return; }
+    if (t && t.id === 'modalCopy') { copyCard(); return; }
+    if (t && t.id === 'themeBtn') {
+      var next = effectiveTheme() === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('kpar-theme', next); } catch (e2) {}
+      syncThemeBtn();
+      return;
+    }
+    if (t && t.id === 'modal') { closeCard(); return; }
+  });
+
+  document.addEventListener('change', function(e){
+    var cb = e.target;
+    if (cb && cb.matches && cb.matches('input[data-key]')) {
+      state.checked[cb.getAttribute('data-key')] = cb.checked;
+      if (cb.parentNode && cb.parentNode.classList) cb.parentNode.classList.toggle('done', cb.checked);
+    }
+  });
+
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && !modal.hidden) { closeCard(); return; }
+    if (!modal.hidden) return;
+    var t = e.target;
+    if (t && t.getAttribute && t.getAttribute('role') === 'tab' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
+      var id = t.getAttribute('data-tab') === 'diag' ? 'cards' : 'diag';
+      selectTab(id);
+      $('tab-' + id).focus();
+    }
+  });
+
+  $('cardSearch').addEventListener('input', function(e){
+    qstate.q = e.target.value;
+    renderQuick();
+  });
+
+  /* =========================================================
+     14. INIT
+     ========================================================= */
+  renderOptions();
+  renderFilters();
+  renderQuick();
+  sync();
+})();
+</script>
+</body>
+</html>
